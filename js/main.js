@@ -3,6 +3,18 @@ import { supabase } from "./supabase-config.js";
 const $ = (selector, root = document) => root.querySelector(selector);
 const redirectTo = () => window.location.origin + "/index.html";
 
+// Show or hide password fields without submitting the form.
+document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.togglePassword);
+    if (!input) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.textContent = show ? "Hide" : "Show";
+    button.setAttribute("aria-pressed", String(show));
+  });
+});
+
 function showMessage(form, message, kind = "info") {
   const target = $("[data-form-message]", form);
   if (!target) return;
