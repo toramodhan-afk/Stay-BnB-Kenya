@@ -1,0 +1,7 @@
+project_id = "stay-bnb"
+
+[functions.sync-ical]
+verify_jwt = false
+
+[functions.ical-export]
+verify_jwt = false
