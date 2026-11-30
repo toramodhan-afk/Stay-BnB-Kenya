@@ -90,6 +90,7 @@ if (registerForm) {
     setBusy(registerForm, true);
 
     try {
+      if (!values.get("accept_terms")) throw new Error("Please read and accept the Terms and Regulations before creating your account.");
       if (waitingForOtp) {
         const token = String(values.get("otp") || "").trim();
         const { error } = await supabase.auth.verifyOtp({
@@ -105,7 +106,8 @@ if (registerForm) {
         first_name: String(values.get("first_name") || "").trim(),
         last_name: String(values.get("last_name") || "").trim(),
         phone: String(values.get("phone") || "").trim(),
-        account_type: type
+        account_type: type,
+        terms_accepted_at: new Date().toISOString()
       };
 
       if (type === "host") {
@@ -126,7 +128,12 @@ if (registerForm) {
           options: { data: metadata, emailRedirectTo: redirectTo() }
         });
         if (error) throw error;
-        pendingOtpType = "signup";
+        // Guest registration uses email and password without an OTP.
+        waitingForOtp = false;
+        updateRegisterFields();
+        showMessage(registerForm, "Your guest account has been created. You can now log in with your email and password.", "success");
+        window.location.assign("login.html");
+        return;
       }
 
       waitingForOtp = true;
@@ -167,6 +174,8 @@ if (loginForm) {
     const values = new FormData(loginForm);
     const email = String(values.get("email") || "").trim().toLowerCase();
     const host = String(values.get("account_type") || "guest") === "host";
+    const remember = $("#remember-me", loginForm)?.checked === true;
+    localStorage.setItem("staybnb_remember_me", remember ? "true" : "false");
     setBusy(loginForm, true);
 
     try {
@@ -243,3 +252,48 @@ if (homeGuestActions || homeShortcuts) {
 supabase.auth.onAuthStateChange((_event, session) => {
   if (!session && homeGuestActions) homeGuestActions.hidden = false;
 });
+
+
+// Password reset request form.
+const forgotPasswordForm = $("#forgot-password-form");
+if (forgotPasswordForm) {
+  forgotPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = String(new FormData(forgotPasswordForm).get("email") || "").trim().toLowerCase();
+    setBusy(forgotPasswordForm, true, "Sending reset email…");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/reset-password.html"
+      });
+      if (error) throw error;
+      showMessage(forgotPasswordForm, "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.", "success");
+    } catch (error) {
+      showMessage(forgotPasswordForm, authError(error), "error");
+    } finally {
+      setBusy(forgotPasswordForm, false);
+    }
+  });
+}
+
+const resetPasswordForm = $("#reset-password-form");
+if (resetPasswordForm) {
+  resetPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = new FormData(resetPasswordForm);
+    const password = String(values.get("password") || "");
+    const confirm = String(values.get("confirm_password") || "");
+    setBusy(resetPasswordForm, true, "Updating password…");
+    try {
+      if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+      if (password !== confirm) throw new Error("Your passwords do not match.");
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      showMessage(resetPasswordForm, "Your password has been changed. You can now log in.", "success");
+      window.setTimeout(() => window.location.assign("login.html"), 1200);
+    } catch (error) {
+      showMessage(resetPasswordForm, authError(error), "error");
+    } finally {
+      setBusy(resetPasswordForm, false);
+    }
+  });
+}
