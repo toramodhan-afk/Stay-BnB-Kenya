@@ -1155,3 +1155,63 @@ create policy "Platform admins manage inspection videos"
     bucket_id = 'inspection-evidence'
     and (select public.is_platform_admin())
   );
+
+
+create table if not exists public.inquiries (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  guest_id uuid not null references public.profiles(id) on delete cascade,
+  guest_name text not null check (length(trim(guest_name)) between 1 and 160),
+  guest_email text not null check (length(trim(guest_email)) between 3 and 320),
+  guest_phone text not null default '',
+  property_type text not null check (property_type in ('apartment','house','villa','cottage','studio','other')),
+  rooms_needed smallint not null check (rooms_needed between 1 and 30),
+  guest_count smallint not null check (guest_count between 1 and 100),
+  check_in date not null,
+  check_out date not null,
+  message text not null check (length(trim(message)) between 1 and 3000),
+  status text not null default 'new' check (status in ('new','responded','closed')),
+  created_at timestamptz not null default now(),
+  check (check_out > check_in)
+);
+
+create index if not exists inquiries_guest_created_idx
+  on public.inquiries (guest_id, created_at desc);
+create index if not exists inquiries_listing_created_idx
+  on public.inquiries (listing_id, created_at desc);
+
+alter table public.inquiries enable row level security;
+drop policy if exists "Guests can send inquiries for published listings" on public.inquiries;
+create policy "Guests can send inquiries for published listings"
+  on public.inquiries for insert
+  to authenticated
+  with check (
+    guest_id = (select auth.uid())
+    and exists (
+      select 1 from public.profiles
+      where profiles.id = (select auth.uid())
+        and profiles.account_type = 'guest'
+        and profiles.account_status = 'active'
+    )
+    and exists (
+      select 1 from public.listings
+      where listings.id = inquiries.listing_id
+        and listings.status = 'published'
+    )
+  );
+
+drop policy if exists "Guests and hosts can read their inquiries" on public.inquiries;
+create policy "Guests and hosts can read their inquiries"
+  on public.inquiries for select
+  to authenticated
+  using (
+    guest_id = (select auth.uid())
+    or exists (
+      select 1 from public.listings
+      where listings.id = inquiries.listing_id
+        and listings.host_id = (select auth.uid())
+    )
+  );
+
+revoke all on public.inquiries from anon, authenticated;
+grant select, insert on public.inquiries to authenticated;
