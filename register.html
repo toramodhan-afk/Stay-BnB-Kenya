@@ -66,6 +66,12 @@
           <option value="host">List my property (Host)</option>
         </select>
       </div>
+      <div class="form-group" style="margin:18px 0;">
+        <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;">
+          <input type="checkbox" name="accept_terms" id="accept-terms" required style="margin-top:4px;">
+          <span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">Terms and Regulations</a>.</span>
+        </label>
+      </div>
       <div class="form-group" id="register-otp-field" hidden>
         <label for="register-otp">Email verification code</label>
         <input id="register-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
