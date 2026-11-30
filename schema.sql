@@ -27,6 +27,7 @@ create table if not exists public.listings (
   price_per_night_kes integer not null check (price_per_night_kes > 0),
   instant_book boolean not null default false,
   cover_image_url text check (cover_image_url is null or cover_image_url ~* '^https://'),
+  photo_urls text[] not null default '{}',
   status text not null default 'pending'
     check (status in ('pending', 'published', 'rejected', 'archived')),
   is_verified boolean not null default false,
