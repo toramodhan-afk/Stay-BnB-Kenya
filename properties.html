@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Properties — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html" class="active">Explore</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+        <a href="register.html" class="btn btn-primary" style="padding: 8px 18px;">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page-hero">
+    <h1>Explore Stays in Kenya</h1>
+    <p>Discover apartments, villas, cottages and unique homes across the country</p>
+  </div>
+
+  <section class="section results-search-section">
+    <form class="search-box stay-search-form results-search-form" action="properties.html" method="get" data-stay-search>
+      <label class="search-control">
+        <span>Destination</span>
+        <input type="search" class="search-field" name="destination" list="kenya-destinations" placeholder="City or destination">
+      </label>
+      <label class="search-control">
+        <span>Check-in</span>
+        <input type="date" class="search-field" name="check_in">
+      </label>
+      <label class="search-control">
+        <span>Check-out</span>
+        <input type="date" class="search-field" name="check_out">
+      </label>
+      <label class="search-control">
+        <span>Guests</span>
+        <input type="number" class="search-field" name="guests" min="1" max="100" value="2" required>
+      </label>
+      <fieldset class="search-profile">
+        <legend>Price profile</legend>
+        <label><input type="radio" name="pricing_profile" value="resident"> Kenya resident</label>
+        <label><input type="radio" name="pricing_profile" value="non_resident" checked> Non-resident</label>
+      </fieldset>
+      <input type="hidden" name="filter" value="all" data-search-filter>
+      <p class="search-note">Listed prices are currently the same for both profiles; resident pricing is not configured yet.</p>
+      <p class="search-form-message" data-search-form-message role="status" aria-live="polite"></p>
+      <button class="search-btn" type="submit">Search</button>
+    </form>
+    <datalist id="kenya-destinations">
+      <option value="Diani"></option>
+      <option value="Naivasha"></option>
+      <option value="Maasai Mara"></option>
+      <option value="Nanyuki"></option>
+      <option value="Nairobi"></option>
+      <option value="Mombasa"></option>
+    </datalist>
+    <p class="search-results-note">Dates are carried to the booking request. Availability is checked when you request dates and may change with external calendar sync delays.</p>
+  </section>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <button class="filter-chip active" type="button" data-filter-value="all">All</button>
+    <button class="filter-chip" type="button" data-filter-value="city:Diani">Diani</button>
+    <button class="filter-chip" type="button" data-filter-value="city:Naivasha">Naivasha</button>
+    <button class="filter-chip" type="button" data-filter-value="city:Maasai Mara">Maasai Mara</button>
+    <button class="filter-chip" type="button" data-filter-value="city:Nanyuki">Nanyuki</button>
+    <button class="filter-chip" type="button" data-filter-value="type:apartment">Apartments</button>
+    <button class="filter-chip" type="button" data-filter-value="type:villa">Villas</button>
+    <button class="filter-chip" type="button" data-filter-value="verified">Verified</button>
+    <button class="filter-chip" type="button" data-filter-value="instant">Instant Book</button>
+    <button class="filter-chip" type="button" data-filter-value="price:10000">Under KES 10,000</button>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2 id="listing-count">Published stays</h2>
+        <p>Published KES nightly rates. Ratings, amenity filters, and map pins are not available until verified data is connected.</p>
+      </div>
+    </div>
+
+    <div class="properties-grid" data-supabase-properties></div>
+    <p class="listing-status" data-listings-empty role="status" aria-live="polite">No published stays yet. Check back soon.</p>
+    <div class="listing-pagination" data-listing-pagination hidden>
+      <button class="btn btn-outline" type="button" data-listing-previous>Previous</button>
+      <span data-listing-page></span>
+      <button class="btn btn-outline" type="button" data-listing-next>Next</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="color: white; margin-bottom: 16px; display: inline-block;">Stay <span style="color: #C45C26;">BNB</span></a>
+        <p style="font-size: 0.9rem; max-width: 280px;">Kenya’s premium platform for short stays and vacation homes.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="properties.html">All Properties</a>
+        <a href="destinations.html">Destinations</a>
+      </div>
+      <div>
+        <h4>Host</h4>
+        <a href="list-property.html">List Your Property</a>
+        <a href="login.html">Host Login</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="about.html">About</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stay BNB. All rights reserved.</span>
+      <span>Made with care in Kenya 🇰🇪</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

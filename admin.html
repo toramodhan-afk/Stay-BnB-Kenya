@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Center — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="calendar.html">Calendar sync</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" data-admin-login>Log in</a>
+        <button type="button" class="btn btn-outline" data-admin-sign-out hidden>Sign out</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-page">
+    <header class="admin-page-heading">
+      <div>
+        <p class="admin-eyebrow">Stay BNB</p>
+        <h1>Operations Center</h1>
+        <p>Review properties, support guests and hosts, and manage platform operations.</p>
+      </div>
+    </header>
+
+    <p class="admin-notice" data-admin-message role="status" aria-live="polite">
+      Sign in with an administrator account to continue.
+    </p>
+
+    <div data-admin-dashboard hidden>
+      <section class="admin-stat-grid" aria-label="Operations overview">
+        <article class="admin-stat-card">
+          <span>Properties awaiting review</span>
+          <strong data-admin-stat="pending-listings">—</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span>Active booking requests</span>
+          <strong data-admin-stat="active-bookings">—</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span>Open disputes</span>
+          <strong data-admin-stat="open-disputes">—</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span>Open support tickets</span>
+          <strong data-admin-stat="open-tickets">—</strong>
+        </article>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Property verification queue</h2>
+            <p><span>Approve or reject new listings, attach private inspection evidence, and grant the public verified badge.</span> <span>The latest 100 waiting listings are shown.</span></p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-listing-queue></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Published properties</h2>
+            <p><span>Verified listings show a badge to guests. Unverify a property if its evidence is no longer current.</span> <span>The latest 100 published listings are shown.</span></p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-published-listings></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Archived property listings</h2>
+            <p>Suspending a host archives their published properties. Restore an account before republishing its properties.</p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-archived-listings></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Bookings and check-in disputes</h2>
+            <p>Booking requests are 15-minute holds, not confirmed stays or payments. Recording a dispute does not issue a refund.</p>
+          </div>
+        </div>
+        <form class="admin-inline-form" data-admin-dispute-form>
+          <div class="form-group">
+            <label for="admin-dispute-booking">Booking request</label>
+            <select id="admin-dispute-booking" name="booking_id" required></select>
+          </div>
+          <div class="form-group">
+            <label for="admin-dispute-category">Issue type</label>
+            <select id="admin-dispute-category" name="category" required>
+              <option value="Check-in issue">Check-in issue</option>
+              <option value="Safety concern">Safety concern</option>
+              <option value="Listing accuracy">Listing accuracy</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="admin-dispute-description">Issue details</label>
+            <textarea id="admin-dispute-description" name="description" rows="3" minlength="10" maxlength="5000" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Record dispute</button>
+          <p class="admin-form-message" data-admin-dispute-message role="status"></p>
+        </form>
+        <div class="admin-record-list" data-admin-bookings></div>
+        <h3 class="admin-subheading">Disputes</h3>
+        <div class="admin-record-list" data-admin-disputes></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>User and host management</h2>
+            <p><span>Suspend accounts that violate platform rules. Suspended accounts cannot submit listings, manage calendars, or request bookings.</span> <span>The latest 200 accounts are shown.</span></p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-users></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Support tickets</h2>
+            <p>Review authenticated guest and host requests submitted through Contact.</p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-tickets></div>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Regional ambassadors</h2>
+            <p>Assign a county ambassador and attribute host accounts to track referrals, published listings, and booking requests.</p>
+          </div>
+        </div>
+        <form class="admin-inline-form" data-admin-ambassador-form>
+          <div class="form-group">
+            <label for="admin-ambassador-profile">Ambassador account</label>
+            <select id="admin-ambassador-profile" name="profile_id" required></select>
+          </div>
+          <div class="form-group">
+            <label for="admin-ambassador-county">County</label>
+            <input id="admin-ambassador-county" name="county" maxlength="100" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Save ambassador</button>
+          <p class="admin-form-message" data-admin-ambassador-message role="status"></p>
+        </form>
+        <form class="admin-inline-form" data-admin-referral-form>
+          <div class="form-group">
+            <label for="admin-referral-ambassador">Ambassador</label>
+            <select id="admin-referral-ambassador" name="ambassador_id" required></select>
+          </div>
+          <div class="form-group">
+            <label for="admin-referral-host">Host account to attribute</label>
+            <select id="admin-referral-host" name="host_id" required></select>
+          </div>
+          <button type="submit" class="btn btn-outline">Attribute host</button>
+          <p class="admin-form-message" data-admin-referral-message role="status"></p>
+        </form>
+        <div class="admin-record-list" data-admin-ambassadors></div>
+      </section>
+
+      <section class="admin-panel admin-panel-disabled">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Financials and commissions</h2>
+            <p>Not connected yet. Gross bookings, commission, tax/VAT, refunds, and host payouts will remain unavailable until a payment provider and finance rules are configured.</p>
+          </div>
+        </div>
+        <p>Do not use booking request values as payment or payout totals.</p>
+      </section>
+
+      <section class="admin-panel">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Admin activity history</h2>
+            <p>Recent administrative changes are recorded for accountability.</p>
+          </div>
+        </div>
+        <div class="admin-record-list" data-admin-audit></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

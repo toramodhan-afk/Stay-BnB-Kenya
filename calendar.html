@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Sync — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="calendar.html" class="active">Calendar sync</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline">Host sign in</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page-hero">
+    <h1>Calendar Sync</h1>
+    <p>Connect iCal reservation calendars and share Stay BNB availability with other booking channels.</p>
+  </div>
+
+  <main class="calendar-page">
+    <p class="calendar-notice">
+      Calendars are checked about every 15 minutes. External sites may refresh your Stay BNB calendar on their own schedule,
+      so iCal cannot guarantee instant cross-channel blocking. Stay BNB prevents overlapping local booking holds in the database.
+    </p>
+
+    <section class="calendar-panel">
+      <h2>Connect an external calendar</h2>
+      <p>Add the private iCal export URL from a booking site or property-management system. Keep that URL confidential.</p>
+      <form data-calendar-source-form>
+        <div class="form-group">
+          <label for="calendar-listing">Your property</label>
+          <select id="calendar-listing" name="listing_id" required></select>
+        </div>
+        <div class="form-group">
+          <label for="calendar-label">Calendar name</label>
+          <input id="calendar-label" name="label" type="text" maxlength="100" placeholder="e.g. Booking.com" required>
+        </div>
+        <div class="form-group">
+          <label for="calendar-feed-url">Private iCal URL (HTTPS)</label>
+          <input id="calendar-feed-url" name="feed_url" type="url" placeholder="https://..." autocomplete="off" required>
+        </div>
+        <p class="form-message" data-calendar-status role="status" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary">Add calendar</button>
+      </form>
+    </section>
+
+    <section class="calendar-panel">
+      <h2>Connected calendars</h2>
+      <div data-calendar-sources class="calendar-items">
+        <p>Sign in with your host account to manage calendars.</p>
+      </div>
+    </section>
+
+    <section class="calendar-panel">
+      <h2>Share Stay BNB availability</h2>
+      <p>Copy a property's private export URL into the other platform's iCal import field.</p>
+      <div data-calendar-exports class="calendar-items"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

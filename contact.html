@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="about.html">About</a>
+        <a href="contact.html" class="active">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+        <a href="register.html" class="btn btn-primary" style="padding: 8px 18px;">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page-hero">
+    <h1>Contact Us</h1>
+    <p>We’re here to help guests and hosts across Kenya</p>
+  </div>
+
+  <div class="form-container">
+    <div style="text-align: center; margin-bottom: 32px;">
+      <a href="https://wa.me/254700000000" class="btn btn-whatsapp" style="margin-bottom: 12px;">Chat on WhatsApp</a>
+      <p style="font-size: 0.9rem;">Preferred method — fastest response</p>
+    </div>
+
+    <h3 style="margin-bottom: 8px; text-align: center;">Or send us a message</h3>
+    <p style="margin-bottom: 20px; text-align: center;">Sign in to send a support ticket. Our team can track and respond to your request.</p>
+    <p style="margin-bottom: 20px; text-align: center; font-size: 0.9rem;">
+      <a href="login.html" style="color: var(--primary); font-weight: 600;">Log in</a>
+      ·
+      <a href="register.html" style="color: var(--primary); font-weight: 600;">Create an account</a>
+    </p>
+
+    <form data-supabase-form="support-ticket" data-support-ticket-form>
+      <div class="form-group">
+        <label for="support-subject">Subject</label>
+        <select id="support-subject" name="subject" required>
+          <option value="General Inquiry">General Inquiry</option>
+          <option value="Booking Question">Booking Question</option>
+          <option value="Host Support">Host Support</option>
+          <option value="Technical Issue">Technical Issue</option>
+          <option value="Partnership">Partnership</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="support-message">Message</label>
+        <textarea id="support-message" name="message" rows="5" minlength="10" maxlength="5000" placeholder="How can we help you?" required></textarea>
+      </div>
+      <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+    </form>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="color: white; margin-bottom: 16px; display: inline-block;">Stay <span style="color: #C45C26;">BNB</span></a>
+        <p style="font-size: 0.9rem; max-width: 280px;">Kenya’s premium platform for short stays and vacation homes.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="properties.html">All Properties</a>
+        <a href="destinations.html">Destinations</a>
+      </div>
+      <div>
+        <h4>Host</h4>
+        <a href="list-property.html">List Your Property</a>
+        <a href="login.html">Host Login</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="about.html">About</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stay BNB. All rights reserved.</span>
+      <span>Made with care in Kenya 🇰🇪</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

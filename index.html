@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stay BNB — Premium Stays Across Kenya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+
+      <div class="nav-actions" data-home-guest-actions>
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+        <a href="register.html" class="btn btn-primary" style="padding: 8px 18px;">Sign up</a>
+      </div>
+      <details class="quick-links" data-home-shortcuts hidden>
+        <summary class="btn btn-outline" data-home-shortcuts-label>My shortcuts</summary>
+        <div class="quick-links-menu">
+          <a href="properties.html">Explore stays</a>
+          <a href="destinations.html">Destinations</a>
+          <a href="about.html">About Stay BNB</a>
+          <a href="contact.html">Contact support</a>
+          <a href="list-property.html" data-host-shortcut hidden>List a property</a>
+          <a href="calendar.html" data-host-calendar-shortcut hidden>Sync calendars</a>
+          <button type="button" data-home-sign-out>Sign out</button>
+        </div>
+      </details>
+      <span class="nav-auth-status" data-home-shortcuts-status role="status" aria-live="polite" hidden></span>
+    </nav>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Find Your Perfect Stay in Kenya</h1>
+      <p>Hand-picked homes, apartments & vacation stays across the country</p>
+
+      <form class="search-box stay-search-form" action="properties.html" method="get" data-stay-search>
+        <label class="search-control">
+          <span>Destination</span>
+          <input type="search" class="search-field" name="destination" list="kenya-destinations" placeholder="City or destination">
+        </label>
+        <label class="search-control">
+          <span>Check-in</span>
+          <input type="date" class="search-field" name="check_in">
+        </label>
+        <label class="search-control">
+          <span>Check-out</span>
+          <input type="date" class="search-field" name="check_out">
+        </label>
+        <label class="search-control">
+          <span>Guests</span>
+          <input type="number" class="search-field" name="guests" min="1" max="100" value="2" required>
+        </label>
+        <fieldset class="search-profile">
+          <legend>Price profile</legend>
+          <label><input type="radio" name="pricing_profile" value="resident"> Kenya resident</label>
+          <label><input type="radio" name="pricing_profile" value="non_resident" checked> Non-resident</label>
+        </fieldset>
+        <p class="search-note">Listed prices are currently the same for both profiles; resident pricing is not configured yet.</p>
+        <p class="search-form-message" data-search-form-message role="status" aria-live="polite"></p>
+        <button class="search-btn" type="submit">Search</button>
+      </form>
+      <datalist id="kenya-destinations">
+        <option value="Diani"></option>
+        <option value="Naivasha"></option>
+        <option value="Maasai Mara"></option>
+        <option value="Nanyuki"></option>
+        <option value="Nairobi"></option>
+        <option value="Mombasa"></option>
+      </datalist>
+    </div>
+  </section>
+
+  <!-- ========== POPULAR DESTINATIONS ========== -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2>Popular Destinations</h2>
+        <p>Explore the best places to stay in Kenya</p>
+      </div>
+      <a href="destinations.html" class="btn btn-outline">View all</a>
+    </div>
+
+    <div class="destinations-grid">
+      <a href="properties.html?destination=Diani" class="destination-card">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600" alt="Diani">
+        <div class="overlay"><h3>Diani Beach</h3></div>
+      </a>
+      <a href="properties.html?destination=Naivasha" class="destination-card">
+        <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600" alt="Naivasha">
+        <div class="overlay"><h3>Lake Naivasha</h3></div>
+      </a>
+      <a href="properties.html?destination=Maasai%20Mara" class="destination-card">
+        <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=600" alt="Maasai Mara">
+        <div class="overlay"><h3>Maasai Mara</h3></div>
+      </a>
+      <a href="properties.html?destination=Nanyuki" class="destination-card">
+        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=600" alt="Nanyuki">
+        <div class="overlay"><h3>Nanyuki</h3></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section discovery-promos">
+    <article class="discovery-promo">
+      <p class="admin-eyebrow">Coming soon</p>
+      <h2>SGR Coast Getaways</h2>
+      <p>We are preparing stay and transfer bundles. Browse Diani stays while bundle booking is being developed.</p>
+      <a href="properties.html?destination=Diani" class="btn btn-outline">Explore Diani stays</a>
+    </article>
+    <article class="discovery-promo">
+      <p class="admin-eyebrow">Coming soon</p>
+      <h2>Safari Stay Bundles</h2>
+      <p>Safari and accommodation packages are not bookable yet. Explore published Maasai Mara stays.</p>
+      <a href="properties.html?destination=Maasai%20Mara" class="btn btn-outline">Explore Maasai Mara stays</a>
+    </article>
+  </section>
+
+  <section class="section verified-highlight">
+    <div>
+      <p class="admin-eyebrow">Verified by Us</p>
+      <h2>Look for the verified badge</h2>
+      <p>Our operations team reviews and marks eligible published properties. A badge appears only when a property has been verified.</p>
+      <a href="properties.html?filter=verified" class="btn btn-outline">Explore verified stays</a>
+    </div>
+  </section>
+
+  <!-- ========== FEATURED PROPERTIES ========== -->
+  <section class="section" style="padding-top: 0;">
+    <div class="section-header">
+      <div>
+        <h2>Featured Stays</h2>
+        <p>Hand-picked by our team for quality and experience</p>
+      </div>
+      <a href="properties.html" class="btn btn-outline">See all properties</a>
+    </div>
+
+    <div class="properties-grid" data-featured-properties></div>
+    <p class="listing-status" data-featured-message role="status" aria-live="polite">No published stays yet. Check back soon.</p>
+  </section>
+
+  <!-- ========== WHY STAY BNB ========== -->
+  <section class="section" style="padding-top: 0;">
+    <div class="section-header">
+      <div>
+        <h2>Why Stay BNB?</h2>
+        <p>Built for guests and hosts who want a better experience</p>
+      </div>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="icon">✓</div>
+        <h3>Verified stays</h3>
+        <p>Look for the Verified badge on published properties reviewed by our operations team.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">💳</div>
+        <h3>Clear KES prices</h3>
+        <p>Compare the listed nightly rates in Kenyan Shillings. Online payments are not connected yet.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">📱</div>
+        <h3>WhatsApp Support</h3>
+        <p>Local support team ready to help you anytime via WhatsApp.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">🇰🇪</div>
+        <h3>Kenya Experts</h3>
+        <p>100% focused on Kenya. We know every destination deeply.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CTA FOR HOSTS ========== -->
+  <div class="cta-banner">
+    <h2>Own a property in Kenya?</h2>
+    <p>List it on Stay BNB and start earning from verified guests. Free to list. Full control of your calendar and pricing.</p>
+    <a href="list-property.html" class="btn btn-primary">List Your Property</a>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="color: white; margin-bottom: 16px; display: inline-block;">Stay <span style="color: #C45C26;">BNB</span></a>
+        <p style="font-size: 0.9rem; max-width: 280px;">Kenya’s premium platform for short stays and vacation homes. Local, trusted, professional.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="properties.html">All Properties</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="properties.html">All published stays</a>
+      </div>
+      <div>
+        <h4>Host</h4>
+        <a href="list-property.html">List Your Property</a>
+        <a href="login.html">Host Login</a>
+        <a href="#">Host Resources</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="about.html">About</a>
+        <a href="#">Help Center</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stay BNB. All rights reserved.</span>
+      <span>Made with care in Kenya 🇰🇪</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

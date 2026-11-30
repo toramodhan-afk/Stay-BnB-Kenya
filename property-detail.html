@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Details — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="list-property.html">List Your Property</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+        <a href="register.html" class="btn btn-primary" style="padding: 8px 18px;">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="empty-state" data-property-empty>
+    <h1 data-property-empty-title>No listing selected</h1>
+    <p data-property-empty-message>Select a published stay to view its details.</p>
+    <a href="properties.html" class="btn btn-primary">Browse published stays</a>
+  </div>
+
+  <div class="detail-layout" data-property-detail hidden>
+    <div>
+      <p data-property-location style="color: var(--text-muted); margin-bottom: 6px;"></p>
+      <h1 data-property-title style="margin-bottom: 8px;"></h1>
+      <p class="verified-badge-detail" data-property-verified hidden></p>
+      <p data-property-meta style="margin-bottom: 24px;"></p>
+
+      <div class="gallery" style="margin-bottom: 32px;">
+        <img data-property-cover alt="">
+      </div>
+
+      <h2 style="margin-bottom: 12px;">About this place</h2>
+      <p data-property-description style="margin-bottom: 24px; line-height: 1.7;"></p>
+
+      <h3 style="margin-bottom: 12px;">Location</h3>
+      <p data-property-map style="margin-bottom: 8px;"></p>
+    </div>
+
+    <div class="booking-card">
+      <div class="price-line" data-property-price></div>
+
+      <div class="form-group">
+        <label for="property-check-in">Check-in</label>
+        <input id="property-check-in" type="date">
+      </div>
+      <div class="form-group">
+        <label for="property-check-out">Check-out</label>
+        <input id="property-check-out" type="date">
+      </div>
+      <div class="form-group">
+        <label for="property-guests">Guests</label>
+        <select id="property-guests" data-property-guests></select>
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%; margin-bottom: 12px;" onclick="window.location.href='booking.html'">Reserve</button>
+      <button class="btn btn-outline" style="width: 100%; margin-bottom: 20px;" onclick="window.location.href='inquiry.html'">Send Inquiry</button>
+
+      <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">Dates are checked against the host calendar. Requests hold dates for 15 minutes.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="color: white; margin-bottom: 16px; display: inline-block;">Stay <span style="color: #C45C26;">BNB</span></a>
+        <p style="font-size: 0.9rem; max-width: 280px;">Kenya’s premium platform for short stays and vacation homes.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="properties.html">All Properties</a>
+        <a href="destinations.html">Destinations</a>
+      </div>
+      <div>
+        <h4>Host</h4>
+        <a href="list-property.html">List Your Property</a>
+        <a href="login.html">Host Login</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="about.html">About</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stay BNB. All rights reserved.</span>
+      <span>Made with care in Kenya 🇰🇪</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

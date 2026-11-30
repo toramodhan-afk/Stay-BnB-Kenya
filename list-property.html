@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Your Property — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="list-property.html" class="active">List Your Property</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+        <a href="register.html" class="btn btn-primary" style="padding: 8px 18px;">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page-hero">
+    <h1>List Your Property</h1>
+    <p>Join hundreds of hosts earning with Stay BNB. Free to list. Full control.</p>
+  </div>
+
+  <div class="form-container">
+    <h2 style="margin-bottom: 8px;">Tell us about your place</h2>
+    <p style="margin-bottom: 28px;">Submit your property details for review. Host listing management is coming later.</p>
+
+    <form id="listing-form" data-supabase-form="listing">
+      <div class="form-group">
+        <label for="listing-title">Property Title</label>
+        <input id="listing-title" name="title" type="text" minlength="5" maxlength="140" placeholder="e.g. Cosy 1-Bedroom in Westlands with Balcony" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="listing-type">Property Type</label>
+          <select id="listing-type" name="property_type" required>
+            <option value="apartment">Apartment</option>
+            <option value="house">House</option>
+            <option value="villa">Villa</option>
+            <option value="cottage">Cottage / Cabin</option>
+            <option value="studio">Studio</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="listing-city">City / Town</label>
+          <input id="listing-city" name="city" type="text" maxlength="100" placeholder="e.g. Diani" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="listing-county">County</label>
+        <input id="listing-county" name="county" type="text" maxlength="100" placeholder="e.g. Kwale" required>
+      </div>
+
+      <div class="form-group">
+        <label for="listing-neighborhood">Neighborhood / Area</label>
+        <input id="listing-neighborhood" name="neighborhood" type="text" maxlength="160" placeholder="e.g. Westlands, near Sarit Centre (no private street address)" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="listing-bedrooms">Bedrooms (0 = studio, 4 = 4+)</label>
+          <select id="listing-bedrooms" name="bedrooms" required>
+            <option value="0">Studio</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="listing-bathrooms">Bathrooms</label>
+          <select id="listing-bathrooms" name="bathrooms" required>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="listing-guests">Maximum guests</label>
+          <input id="listing-guests" name="max_guests" type="number" min="1" max="100" value="2" required>
+        </div>
+        <div class="form-group">
+          <label for="listing-price">Price per night (KES)</label>
+          <input id="listing-price" name="price_per_night_kes" type="number" min="1" step="1" placeholder="e.g. 7500" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="listing-description">Description</label>
+        <textarea id="listing-description" name="description" rows="4" minlength="20" maxlength="10000" placeholder="Describe what makes your place special..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="listing-cover-image">Cover image URL (optional)</label>
+        <input id="listing-cover-image" name="cover_image_url" type="url" placeholder="https://...">
+      </div>
+
+      <div class="form-group">
+        <label for="listing-instant-book">
+          <input id="listing-instant-book" name="instant_book" type="checkbox" style="width: auto; margin-right: 8px;">
+          Instant Book preference (instant confirmation and payments are not enabled yet)
+        </label>
+      </div>
+
+      <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px;">Submit Listing for Review</button>
+      <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text-muted);">
+        Sign in with your host email code first. New listings remain private until approved and published.
+      </p>
+    </form>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="color: white; margin-bottom: 16px; display: inline-block;">Stay <span style="color: #C45C26;">BNB</span></a>
+        <p style="font-size: 0.9rem; max-width: 280px;">Kenya’s premium platform for short stays and vacation homes.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="properties.html">All Properties</a>
+        <a href="destinations.html">Destinations</a>
+      </div>
+      <div>
+        <h4>Host</h4>
+        <a href="list-property.html">List Your Property</a>
+        <a href="login.html">Host Login</a>
+        <a href="calendar.html">Calendar Sync</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="about.html">About</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stay BNB. All rights reserved.</span>
+      <span>Made with care in Kenya 🇰🇪</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

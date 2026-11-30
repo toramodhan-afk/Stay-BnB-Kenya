@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Stay BNB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">Stay <span>BNB</span></a>
+      <div class="nav-links">
+        <a href="properties.html">Explore</a>
+        <a href="list-property.html">List Your Property</a>
+      </div>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline" style="padding: 8px 18px;">Log in</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="form-container" style="margin-top: 64px;">
+    <h2 style="text-align: center; margin-bottom: 8px;">Create your account</h2>
+    <p style="text-align: center; margin-bottom: 28px;">Join Stay BNB as a guest or host</p>
+
+    <form id="register-form" data-supabase-form="register">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="register-first-name">First Name</label>
+          <input id="register-first-name" name="first_name" type="text" autocomplete="given-name" required>
+        </div>
+        <div class="form-group">
+          <label for="register-last-name">Last Name</label>
+          <input id="register-last-name" name="last_name" type="text" autocomplete="family-name" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="register-email">Email</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="register-phone">Phone / WhatsApp</label>
+        <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="+254 7XX XXX XXX">
+      </div>
+      <div class="form-group" id="register-password-field">
+        <label for="register-password">Password</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="form-group" id="register-confirm-password-field">
+        <label for="register-confirm-password">Confirm Password</label>
+        <input id="register-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="form-group">
+        <label for="register-account-type">I want to</label>
+        <select id="register-account-type" name="account_type">
+          <option value="guest">Book stays (Guest)</option>
+          <option value="host">List my property (Host)</option>
+        </select>
+      </div>
+      <div class="form-group" id="register-otp-field" hidden>
+        <label for="register-otp">Email verification code</label>
+        <input id="register-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+      </div>
+      <p class="form-message" data-form-message role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Create Account</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 24px; font-size: 0.9rem;">
+      Already have an account? <a href="login.html" style="color: var(--primary); font-weight: 600;">Log in</a>
+    </p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
