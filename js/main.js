@@ -275,6 +275,14 @@ if (inquiryForm) {
   };
   checkIn.min = dateString(localToday);
   checkOut.min = dateString(localToday);
+  [checkIn, checkOut].forEach((field) => {
+    field.addEventListener("click", () => {
+      if (typeof field.showPicker === "function") {
+        try { field.showPicker(); } catch (_) { field.focus(); }
+      }
+    });
+  });
+
   if (params.get("check_in")) checkIn.value = params.get("check_in");
   if (params.get("check_out")) checkOut.value = params.get("check_out");
   if (params.get("guests")) $("#inquiry-guests", inquiryForm).value = params.get("guests");
@@ -304,14 +312,27 @@ if (inquiryForm) {
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
+      let { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("first_name,last_name,phone,account_type,account_status")
         .eq("id", signedInUser.id)
         .maybeSingle();
-      if (profileError) throw profileError;
-      if (profile?.account_type !== "guest" || profile?.account_status !== "active") {
-        throw new Error("Please sign in with an active guest account to send an inquiry.");
+      if (profileError) throw new Error("Your login is active, but your guest profile could not be loaded: " + profileError.message);
+      if (!profile) {
+        const metadata = signedInUser.user_metadata || {};
+        const newProfile = {
+          id: signedInUser.id,
+          first_name: String(metadata.first_name || ""),
+          last_name: String(metadata.last_name || ""),
+          phone: String(metadata.phone || ""),
+          account_type: metadata.account_type === "host" ? "host" : "guest"
+        };
+        const { error: createProfileError } = await supabase.from("profiles").insert(newProfile);
+        if (createProfileError) throw new Error("Your login is active, but we could not prepare your guest profile: " + createProfileError.message);
+        profile = { ...newProfile, account_status: "active" };
+      }
+      if (profile.account_type !== "guest" || profile.account_status !== "active") {
+        throw new Error("You are still signed in, but this inquiry form is for active guest accounts. Please use a guest account.");
       }
 
       const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || signedInUser.email || "Guest";
