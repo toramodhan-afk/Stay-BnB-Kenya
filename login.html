@@ -25,7 +25,7 @@
 
   <div class="form-container" style="margin-top: 64px;">
     <h2 style="text-align: center; margin-bottom: 8px;">Welcome back</h2>
-    <p style="text-align: center; margin-bottom: 28px;">Guests use a password. Hosts sign in with an email code.</p>
+    <p style="text-align: center; margin-bottom: 28px;">Sign in to your Stay BNB account.</p>
 
     <form id="login-form" data-supabase-form="login">
       <div class="form-group">
@@ -46,6 +46,13 @@
           <button type="button" data-toggle-password="login-password" aria-controls="login-password" aria-pressed="false" class="btn btn-outline" style="white-space:nowrap; padding:10px 14px;">Show</button>
         </div>
       </div>
+      <div class="form-group" style="margin:12px 0;">
+        <label style="display:flex;gap:10px;align-items:center;font-weight:400;">
+          <input type="checkbox" id="remember-me" name="remember_me">
+          <span>Remember me on this device</span>
+        </label>
+      </div>
+      <p style="text-align:right;margin:0 0 16px;"><a href="forgot-password.html" style="color:var(--primary);font-weight:600;">Forgot password?</a></p>
       <div class="form-group" id="login-otp-field" hidden>
         <label for="login-otp">Email verification code</label>
         <input id="login-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
