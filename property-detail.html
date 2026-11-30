@@ -65,7 +65,7 @@
       </div>
 
       <button class="btn btn-primary" style="width: 100%; margin-bottom: 12px;" onclick="window.location.href='booking.html'">Reserve</button>
-      <button class="btn btn-outline" style="width: 100%; margin-bottom: 20px;" onclick="window.location.href='inquiry.html'">Send Inquiry</button>
+      <button class="btn btn-outline" style="width: 100%; margin-bottom: 20px;" onclick="const p=new URLSearchParams(window.location.search);const q=new URLSearchParams();const id=p.get('id');if(id)q.set('id',id);const ci=document.querySelector('#property-check-in')?.value;const co=document.querySelector('#property-check-out')?.value;const g=document.querySelector('#property-guests')?.value;if(ci)q.set('check_in',ci);if(co)q.set('check_out',co);if(g)q.set('guests',g);window.location.href='inquiry.html?'+q.toString()">Send Inquiry</button>
 
       <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">Dates are checked against the host calendar. Requests hold dates for 15 minutes.</p>
     </div>
