@@ -184,7 +184,7 @@ if (loginForm) {
         const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
         if (error) throw error;
         showMessage(loginForm, "You are now signed in.", "success");
-        window.location.assign("index.html");
+        window.location.assign(new URLSearchParams(window.location.search).get("next") || "index.html");
         return;
       }
 
@@ -203,7 +203,7 @@ if (loginForm) {
         const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
         if (error) throw error;
         showMessage(loginForm, "You are now signed in.", "success");
-        window.location.assign("index.html");
+        window.location.assign(new URLSearchParams(window.location.search).get("next") || "index.html");
         return;
       }
     } catch (error) {
@@ -253,6 +253,153 @@ supabase.auth.onAuthStateChange((_event, session) => {
   if (!session && homeGuestActions) homeGuestActions.hidden = false;
 });
 
+
+
+// Guest inquiry form: preserve the current session and save the request securely.
+const inquiryForm = $("#inquiry-form");
+if (inquiryForm) {
+  const params = new URLSearchParams(window.location.search);
+  const listingId = params.get("id");
+  const loginNotice = $("[data-inquiry-login]");
+  const accountStatus = $("[data-inquiry-account]");
+  const propertySummary = $("[data-inquiry-property]");
+  const checkIn = $("#inquiry-check-in", inquiryForm);
+  const checkOut = $("#inquiry-check-out", inquiryForm);
+  const today = new Date();
+  const localToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dateString = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  };
+  checkIn.min = dateString(localToday);
+  checkOut.min = dateString(localToday);
+  if (params.get("check_in")) checkIn.value = params.get("check_in");
+  if (params.get("check_out")) checkOut.value = params.get("check_out");
+  if (params.get("guests")) $("#inquiry-guests", inquiryForm).value = params.get("guests");
+
+  function updateCheckoutMinimum() {
+    const minimum = checkIn.value ? new Date(checkIn.value + "T00:00:00") : localToday;
+    if (checkIn.value) minimum.setDate(minimum.getDate() + 1);
+    checkOut.min = dateString(minimum);
+    if (checkOut.value && checkOut.value <= checkIn.value) checkOut.value = "";
+  }
+  checkIn.addEventListener("change", updateCheckoutMinimum);
+  updateCheckoutMinimum();
+
+  let signedInUser = null;
+  async function initializeInquiry() {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      signedInUser = data.session?.user || null;
+      if (!signedInUser) {
+        if (loginNotice) {
+          loginNotice.hidden = false;
+          const next = "inquiry.html" + window.location.search;
+          loginNotice.querySelector("[data-inquiry-login-link]")?.setAttribute("href", "login.html?next=" + encodeURIComponent(next));
+        }
+        inquiryForm.querySelector('button[type="submit"]').disabled = true;
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("first_name,last_name,phone,account_type,account_status")
+        .eq("id", signedInUser.id)
+        .maybeSingle();
+      if (profileError) throw profileError;
+      if (profile?.account_type !== "guest" || profile?.account_status !== "active") {
+        throw new Error("Please sign in with an active guest account to send an inquiry.");
+      }
+
+      const displayName = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || signedInUser.email || "Guest";
+      if (accountStatus) {
+        accountStatus.hidden = false;
+        accountStatus.textContent = "Signed in as " + displayName;
+      }
+      const nameInput = $("#inquiry-name", inquiryForm);
+      const emailInput = $("#inquiry-email", inquiryForm);
+      const phoneInput = $("#inquiry-phone", inquiryForm);
+      if (nameInput) nameInput.value = displayName;
+      if (emailInput) emailInput.value = signedInUser.email || "";
+      if (phoneInput) phoneInput.value = profile.phone || "";
+
+      if (listingId) {
+        const { data: listing, error: listingError } = await supabase
+          .from("listings")
+          .select("id,title,property_type,city,county")
+          .eq("id", listingId)
+          .eq("status", "published")
+          .maybeSingle();
+        if (listingError) throw listingError;
+        if (!listing) throw new Error("This property is no longer available. Please choose another published property.");
+        if (propertySummary) {
+          propertySummary.hidden = false;
+          propertySummary.textContent = listing.title + " · " + [listing.city, listing.county].filter(Boolean).join(", ");
+        }
+        const propertyType = $("#inquiry-property-type", inquiryForm);
+        if (propertyType && [...propertyType.options].some((option) => option.value === listing.property_type)) {
+          propertyType.value = listing.property_type;
+        }
+      } else {
+        throw new Error("Please open an inquiry from a published property page.");
+      }
+    } catch (error) {
+      showMessage(inquiryForm, authError(error), "error");
+      inquiryForm.querySelector('button[type="submit"]').disabled = true;
+    }
+  }
+
+  initializeInquiry();
+
+  inquiryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setBusy(inquiryForm, true, "Sending inquiry…");
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      signedInUser = sessionData.session?.user || null;
+      if (!signedInUser) {
+        const next = "inquiry.html" + window.location.search;
+        window.location.assign("login.html?next=" + encodeURIComponent(next));
+        return;
+      }
+      if (!listingId) throw new Error("Please choose a published property first.");
+      if (!checkIn.value || !checkOut.value || checkOut.value <= checkIn.value) {
+        throw new Error("Choose a valid check-in and check-out date. Check-out must be after check-in.");
+      }
+
+      const values = new FormData(inquiryForm);
+      const rooms = Number(values.get("rooms_needed"));
+      const guests = Number(values.get("guest_count"));
+      if (!Number.isInteger(rooms) || rooms < 1 || rooms > 30) throw new Error("Choose between 1 and 30 rooms.");
+      if (!Number.isInteger(guests) || guests < 1 || guests > 100) throw new Error("Choose a valid number of guests.");
+
+      const { error } = await supabase.from("inquiries").insert({
+        listing_id: listingId,
+        guest_id: signedInUser.id,
+        guest_name: String(values.get("guest_name") || "").trim(),
+        guest_email: signedInUser.email,
+        guest_phone: String(values.get("guest_phone") || "").trim(),
+        property_type: String(values.get("property_type") || ""),
+        rooms_needed: rooms,
+        guest_count: guests,
+        check_in: checkIn.value,
+        check_out: checkOut.value,
+        message: String(values.get("message") || "").trim()
+      });
+      if (error) throw error;
+      showMessage(inquiryForm, "Your inquiry has been sent to the host. Your account is still signed in.", "success");
+      inquiryForm.querySelector('button[type="submit"]').disabled = true;
+    } catch (error) {
+      showMessage(inquiryForm, authError(error), "error");
+    } finally {
+      setBusy(inquiryForm, false);
+    }
+  });
+}
 
 // Password reset request form.
 const forgotPasswordForm = $("#forgot-password-form");
