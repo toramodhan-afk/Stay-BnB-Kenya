@@ -1,0 +1,233 @@
+import { supabase } from "./supabase-config.js";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const redirectTo = () => window.location.origin + "/index.html";
+
+function showMessage(form, message, kind = "info") {
+  const target = $("[data-form-message]", form);
+  if (!target) return;
+  target.textContent = message;
+  target.dataset.kind = kind;
+}
+
+function setBusy(form, busy, label) {
+  const button = $('button[type="submit"]', form);
+  if (!button) return;
+  if (busy) {
+    button.dataset.originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = label || "Please wait…";
+  } else {
+    button.disabled = false;
+    button.textContent = button.dataset.originalText || button.textContent;
+  }
+}
+
+function showOtp(form, selector, visible) {
+  const group = $(selector, form);
+  const input = group?.querySelector("input");
+  if (group) group.hidden = !visible;
+  if (input) {
+    input.required = visible;
+    if (!visible) input.value = "";
+  }
+}
+
+function authError(error) {
+  const message = error?.message || "Something went wrong. Please try again.";
+  if (/invalid login credentials/i.test(message)) return "Email or password is incorrect.";
+  if (/already registered|already exists/i.test(message)) return "This email already has an account. Please log in instead.";
+  if (/rate limit|too many requests/i.test(message)) return "Too many attempts. Please wait a little before requesting another code.";
+  if (/email not confirmed/i.test(message)) return "Please verify your email using the code sent to your inbox.";
+  return message;
+}
+
+const registerForm = $("#register-form");
+if (registerForm) {
+  const accountType = $("#register-account-type", registerForm);
+  const passwordGroup = $("#register-password-field", registerForm);
+  const confirmGroup = $("#register-confirm-password-field", registerForm);
+  const password = $("#register-password", registerForm);
+  const confirmPassword = $("#register-confirm-password", registerForm);
+  const otpGroup = $("#register-otp-field", registerForm);
+  let waitingForOtp = false;
+  let pendingOtpType = "signup";
+
+  function updateRegisterFields() {
+    const isHost = accountType?.value === "host";
+    if (passwordGroup) passwordGroup.hidden = isHost || waitingForOtp;
+    if (confirmGroup) confirmGroup.hidden = isHost || waitingForOtp;
+    if (password) password.required = !isHost && !waitingForOtp;
+    if (confirmPassword) confirmPassword.required = !isHost && !waitingForOtp;
+    showOtp(registerForm, "#register-otp-field", waitingForOtp);
+    if (waitingForOtp && otpGroup) otpGroup.hidden = false;
+  }
+
+  accountType?.addEventListener("change", () => {
+    waitingForOtp = false;
+    updateRegisterFields();
+    showMessage(registerForm, "");
+  });
+  updateRegisterFields();
+
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = new FormData(registerForm);
+    const email = String(values.get("email") || "").trim().toLowerCase();
+    const type = String(values.get("account_type") || "guest");
+    setBusy(registerForm, true);
+
+    try {
+      if (waitingForOtp) {
+        const token = String(values.get("otp") || "").trim();
+        const { error } = await supabase.auth.verifyOtp({
+          email, token, type: pendingOtpType
+        });
+        if (error) throw error;
+        showMessage(registerForm, "Your email is verified. Your account is ready!", "success");
+        window.location.assign("index.html");
+        return;
+      }
+
+      const metadata = {
+        first_name: String(values.get("first_name") || "").trim(),
+        last_name: String(values.get("last_name") || "").trim(),
+        phone: String(values.get("phone") || "").trim(),
+        account_type: type
+      };
+
+      if (type === "host") {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: true, data: metadata, emailRedirectTo: redirectTo() }
+        });
+        if (error) throw error;
+        pendingOtpType = "email";
+      } else {
+        const pass = String(values.get("password") || "");
+        const confirm = String(values.get("confirm_password") || "");
+        if (pass.length < 8) throw new Error("Use a password with at least 8 characters.");
+        if (pass !== confirm) throw new Error("Your passwords do not match.");
+        const { error } = await supabase.auth.signUp({
+          email,
+          password: pass,
+          options: { data: metadata, emailRedirectTo: redirectTo() }
+        });
+        if (error) throw error;
+        pendingOtpType = "signup";
+      }
+
+      waitingForOtp = true;
+      updateRegisterFields();
+      showMessage(registerForm, "We sent a 6-digit verification code to " + email + ". Check your inbox and spam folder, then enter the code here.", "success");
+      $("#register-otp", registerForm)?.focus();
+    } catch (error) {
+      showMessage(registerForm, authError(error), "error");
+    } finally {
+      setBusy(registerForm, false);
+    }
+  });
+}
+
+const loginForm = $("#login-form");
+if (loginForm) {
+  const accountType = $("#login-account-type", loginForm);
+  const passwordGroup = $("#login-password-field", loginForm);
+  const password = $("#login-password", loginForm);
+  let waitingForOtp = false;
+
+  function updateLoginFields() {
+    const host = accountType?.value === "host";
+    if (passwordGroup) passwordGroup.hidden = host || waitingForOtp;
+    if (password) password.required = !host && !waitingForOtp;
+    showOtp(loginForm, "#login-otp-field", waitingForOtp);
+  }
+
+  accountType?.addEventListener("change", () => {
+    waitingForOtp = false;
+    updateLoginFields();
+    showMessage(loginForm, "");
+  });
+  updateLoginFields();
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = new FormData(loginForm);
+    const email = String(values.get("email") || "").trim().toLowerCase();
+    const host = String(values.get("account_type") || "guest") === "host";
+    setBusy(loginForm, true);
+
+    try {
+      if (waitingForOtp) {
+        const token = String(values.get("otp") || "").trim();
+        const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+        if (error) throw error;
+        showMessage(loginForm, "You are now signed in.", "success");
+        window.location.assign("index.html");
+        return;
+      }
+
+      if (host) {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false, emailRedirectTo: redirectTo() }
+        });
+        if (error) throw error;
+        waitingForOtp = true;
+        updateLoginFields();
+        showMessage(loginForm, "We sent a 6-digit sign-in code to " + email + ". Enter it here to continue.", "success");
+        $("#login-otp", loginForm)?.focus();
+      } else {
+        const pass = String(values.get("password") || "");
+        const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+        if (error) throw error;
+        showMessage(loginForm, "You are now signed in.", "success");
+        window.location.assign("index.html");
+        return;
+      }
+    } catch (error) {
+      showMessage(loginForm, authError(error), "error");
+    } finally {
+      setBusy(loginForm, false);
+    }
+  });
+}
+
+document.querySelectorAll("[data-home-sign-out]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      const status = $("[data-home-shortcuts-status]");
+      if (status) { status.hidden = false; status.textContent = authError(error); }
+      return;
+    }
+    window.location.assign("index.html");
+  });
+});
+
+const homeGuestActions = $("[data-home-guest-actions]");
+const homeShortcuts = $("[data-home-shortcuts]");
+const homeStatus = $("[data-home-shortcuts-status]");
+if (homeGuestActions || homeShortcuts) {
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) return;
+    const user = data.session?.user;
+    if (user) {
+      if (homeGuestActions) homeGuestActions.hidden = true;
+      if (homeShortcuts) homeShortcuts.hidden = false;
+      const role = user.user_metadata?.account_type;
+      const hostLink = $("[data-host-shortcut]");
+      const calendarLink = $("[data-host-calendar-shortcut]");
+      if (hostLink) hostLink.hidden = role !== "host";
+      if (calendarLink) calendarLink.hidden = role !== "host";
+      if (homeStatus) {
+        homeStatus.hidden = false;
+        homeStatus.textContent = "Signed in as " + (user.email || "member");
+      }
+    }
+  });
+}
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (!session && homeGuestActions) homeGuestActions.hidden = false;
+});
