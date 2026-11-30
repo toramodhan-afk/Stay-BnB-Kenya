@@ -107,8 +107,10 @@
       </div>
 
       <div class="form-group">
-        <label for="listing-cover-image">Cover image URL (optional)</label>
-        <input id="listing-cover-image" name="cover_image_url" type="url" placeholder="https://...">
+        <label for="listing-photos">Property photos (at least 7 photos required)</label>
+        <input id="listing-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+        <small style="display:block;margin-top:8px;color:var(--text-muted);">Choose 7 or more clear photos of your property. JPG, PNG or WebP; maximum 10 MB per photo.</small>
+        <div data-listing-photo-preview style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px;"></div>
       </div>
 
       <div class="form-group">
