@@ -41,7 +41,10 @@
       </div>
       <div class="form-group" id="login-password-field">
         <label for="login-password">Password</label>
-        <input id="login-password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="login-password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required style="flex:1; min-width:0;">
+          <button type="button" data-toggle-password="login-password" aria-controls="login-password" aria-pressed="false" class="btn btn-outline" style="white-space:nowrap; padding:10px 14px;">Show</button>
+        </div>
       </div>
       <div class="form-group" id="login-otp-field" hidden>
         <label for="login-otp">Email verification code</label>
