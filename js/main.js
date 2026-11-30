@@ -319,6 +319,13 @@ if (inquiryForm) {
         accountStatus.hidden = false;
         accountStatus.textContent = "Signed in as " + displayName;
       }
+      const authActions = $("[data-inquiry-auth-actions]");
+      const signedInLabel = $("[data-inquiry-signed-in]");
+      if (authActions) authActions.hidden = true;
+      if (signedInLabel) {
+        signedInLabel.hidden = false;
+        signedInLabel.textContent = "Welcome, " + displayName;
+      }
       const nameInput = $("#inquiry-name", inquiryForm);
       const emailInput = $("#inquiry-email", inquiryForm);
       const phoneInput = $("#inquiry-phone", inquiryForm);
