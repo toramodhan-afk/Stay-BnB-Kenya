@@ -546,7 +546,7 @@ async function loadPropertyDetail() {
   try {
     result = await supabase
       .from('listings')
-      .select('id,title,property_type,county,city,neighborhood,description,bedrooms,bathrooms,max_guests,price_per_night_kes,cover_image_url,instant_book,is_verified')
+      .select('id,title,property_type,county,city,neighborhood,description,bedrooms,bathrooms,max_guests,price_per_night_kes,cover_image_url,photo_urls,instant_book,is_verified')
       .eq('id', listingId)
       .eq('status', 'published')
       .single();
@@ -576,10 +576,21 @@ async function loadPropertyDetail() {
   document.querySelector('[data-property-meta]').textContent =
     `${listing.bedrooms === 0 ? translate('Studio') : `${listing.bedrooms} ${translate('bedrooms')}`} · ${listing.bathrooms} ${translate('bathrooms')} · ${translate('Up to')} ${listing.max_guests} ${translate('guests')}${listing.instant_book ? ` · ${translate('Instant Book')}` : ''}`;
 
-  const cover = document.querySelector('[data-property-cover]');
-  cover.src = safeImageUrl(listing.cover_image_url);
-  cover.alt = listing.title;
-  document.querySelector('.gallery').style.gridTemplateColumns = '1fr';
+  const gallery = document.querySelector('[data-property-gallery]');
+  const photoUrls = Array.isArray(listing.photo_urls) && listing.photo_urls.length
+    ? listing.photo_urls
+    : [listing.cover_image_url].filter(Boolean);
+  gallery.replaceChildren(...photoUrls.map(function (photoUrl, index) {
+    const image = document.createElement('img');
+    image.src = safeImageUrl(photoUrl);
+    image.alt = `${listing.title} - photo ${index + 1}`;
+    image.loading = index === 0 ? 'eager' : 'lazy';
+    image.style.cssText = 'width:100%;height:220px;object-fit:cover;border-radius:12px;';
+    return image;
+  }));
+  gallery.style.display = 'grid';
+  gallery.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
+  gallery.style.gap = '12px';
   document.querySelector('[data-property-map]').textContent =
     [listing.neighborhood, listing.city, listing.county, 'Kenya'].filter(Boolean).join(', ');
   const guestSelect = document.querySelector('[data-property-guests]');
@@ -714,6 +725,26 @@ function setupListingForm() {
   const form = document.querySelector('#listing-form');
   if (!form) return;
 
+  const photoInput = form.querySelector('#listing-photos');
+  const photoPreview = form.querySelector('[data-listing-photo-preview]');
+
+  if (photoInput && photoPreview) {
+    photoInput.addEventListener('change', function () {
+      const files = Array.from(photoInput.files || []);
+      photoPreview.replaceChildren();
+      files.forEach(function (file) {
+        if (!file.type.startsWith('image/')) return;
+        const image = document.createElement('img');
+        image.alt = file.name;
+        image.style.cssText = 'width:100%;height:100px;object-fit:cover;border-radius:8px;';
+        const objectUrl = URL.createObjectURL(file);
+        image.src = objectUrl;
+        image.addEventListener('load', function () { URL.revokeObjectURL(objectUrl); }, { once: true });
+        photoPreview.append(image);
+      });
+    });
+  }
+
   form.addEventListener('submit', withBusyButton(form, async function () {
     if (!requireSupabase(form)) return;
 
@@ -731,36 +762,73 @@ function setupListingForm() {
     }
 
     const fields = new FormData(form);
-    const imageUrl = String(fields.get('cover_image_url') || '').trim();
-    if (imageUrl && !isValidImageUrl(imageUrl)) {
-      showMessage(form, 'The cover image must be a valid HTTPS URL.', true);
+    const photos = Array.from(photoInput.files || []);
+    if (photos.length < 7) {
+      showMessage(form, 'Please select at least 7 property photos before submitting.', true);
+      photoInput.focus();
       return;
     }
 
-    const listing = {
-      host_id: userData.user.id,
-      title: String(fields.get('title')).trim(),
-      description: String(fields.get('description')).trim(),
-      property_type: fields.get('property_type'),
-      county: String(fields.get('county')).trim(),
-      city: String(fields.get('city')).trim(),
-      neighborhood: String(fields.get('neighborhood')).trim(),
-      bedrooms: Number(fields.get('bedrooms')),
-      bathrooms: Number(fields.get('bathrooms')),
-      max_guests: Number(fields.get('max_guests')),
-      price_per_night_kes: Number(fields.get('price_per_night_kes')),
-      instant_book: fields.get('instant_book') === 'on',
-      cover_image_url: imageUrl || null,
-      status: 'pending'
-    };
-    const { error } = await supabase.from('listings').insert(listing);
-    if (error) throw error;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const invalidPhoto = photos.find(function (file) {
+      return !allowedTypes.includes(file.type) || file.size > 10 * 1024 * 1024;
+    });
+    if (invalidPhoto) {
+      showMessage(form, 'Each photo must be JPG, PNG or WebP and no larger than 10 MB.', true);
+      return;
+    }
 
-    form.reset();
-    showMessage(form, 'Your listing was submitted for review. It will appear publicly after it is approved and published.', false);
+    const uploadedPaths = [];
+    try {
+      const photoUrls = [];
+      for (let index = 0; index < photos.length; index += 1) {
+        const file = photos[index];
+        const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp';
+        const uniqueId = window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${index}`;
+        const path = `${userData.user.id}/${uniqueId}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from('listing-photos')
+          .upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
+        const { data: publicData } = supabase.storage.from('listing-photos').getPublicUrl(path);
+        photoUrls.push(publicData.publicUrl);
+      }
+
+      const listing = {
+        host_id: userData.user.id,
+        title: String(fields.get('title')).trim(),
+        description: String(fields.get('description')).trim(),
+        property_type: fields.get('property_type'),
+        county: String(fields.get('county')).trim(),
+        city: String(fields.get('city')).trim(),
+        neighborhood: String(fields.get('neighborhood')).trim(),
+        bedrooms: Number(fields.get('bedrooms')),
+        bathrooms: Number(fields.get('bathrooms')),
+        max_guests: Number(fields.get('max_guests')),
+        price_per_night_kes: Number(fields.get('price_per_night_kes')),
+        instant_book: fields.get('instant_book') === 'on',
+        cover_image_url: photoUrls[0],
+        photo_urls: photoUrls,
+        status: 'pending'
+      };
+      const { error: listingError } = await supabase.from('listings').insert(listing);
+      if (listingError) throw listingError;
+
+      form.reset();
+      photoPreview.replaceChildren();
+      showMessage(form, 'Your listing and photos were submitted for review. It will appear publicly after approval.', false);
+    } catch (error) {
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from('listing-photos').remove(uploadedPaths);
+        if (cleanupError) console.warn('Some uploaded photos could not be cleaned up:', cleanupError);
+      }
+      throw error;
+    }
   }));
 }
-
 function localDateString(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
