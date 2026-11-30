@@ -1215,3 +1215,11 @@ create policy "Guests and hosts can read their inquiries"
 
 revoke all on public.inquiries from anon, authenticated;
 grant select, insert on public.inquiries to authenticated;
+
+
+drop policy if exists "Users can create their own profile" on public.profiles;
+create policy "Users can create their own profile"
+  on public.profiles for insert
+  to authenticated
+  with check (id = (select auth.uid()));
+grant insert on public.profiles to authenticated;
